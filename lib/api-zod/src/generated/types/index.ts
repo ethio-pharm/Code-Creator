@@ -7,8 +7,16 @@
  */
 
 export * from './authResponse';
+export * from './category';
 export * from './dashboardSummary';
 export * from './errorResponse';
 export * from './healthStatus';
+export * from './listMedicinesParams';
 export * from './loginInput';
+export * from './medicine';
+export * from './medicineInput';
+export * from './medicineListResponse';
+export * from './medicineUpdate';
+export * from './searchMedicinesParams';
+export * from './successResponse';
 export * from './userProfile';

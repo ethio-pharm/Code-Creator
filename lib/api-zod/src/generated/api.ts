@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -17,9 +16,6 @@ export const HealthCheckResponse = zod.object({
 })
 
 
-/**
- * @summary Login with email and password
- */
 export const loginBodyPasswordMin = 6;
 
 
@@ -42,9 +38,6 @@ export const LoginResponse = zod.object({
 })
 
 
-/**
- * @summary Get current user
- */
 export const GetMeResponse = zod.object({
   "id": zod.string(),
   "email": zod.string(),
@@ -55,9 +48,6 @@ export const GetMeResponse = zod.object({
 })
 
 
-/**
- * @summary Get dashboard summary stats
- */
 export const GetDashboardSummaryResponse = zod.object({
   "totalMedicines": zod.number(),
   "lowStockCount": zod.number(),
@@ -68,5 +58,219 @@ export const GetDashboardSummaryResponse = zod.object({
   "totalSuppliers": zod.number(),
   "monthlyRevenue": zod.number().optional()
 })
+
+
+/**
+ * @summary List medicines with optional search and filter
+ */
+export const listMedicinesQueryPageDefault = 1;
+export const listMedicinesQueryLimitDefault = 50;
+
+export const ListMedicinesQueryParams = zod.object({
+  "q": zod.coerce.string().optional().describe('Search by name, generic name, barcode, or brand'),
+  "categoryId": zod.coerce.string().optional().describe('Filter by category UUID'),
+  "lowStock": zod.coerce.boolean().optional().describe('Only return low-stock medicines'),
+  "expired": zod.coerce.boolean().optional().describe('Only return expired medicines'),
+  "page": zod.coerce.number().default(listMedicinesQueryPageDefault),
+  "limit": zod.coerce.number().default(listMedicinesQueryLimitDefault)
+})
+
+export const ListMedicinesResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string().nullish(),
+  "categoryName": zod.string().nullish(),
+  "supplierId": zod.string().nullish(),
+  "supplierName": zod.string().nullish(),
+  "name": zod.string(),
+  "genericName": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "barcode": zod.string().nullish(),
+  "batchNumber": zod.string().nullish(),
+  "expiryDate": zod.string().nullish(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string(),
+  "quantity": zod.number(),
+  "minimumStock": zod.number(),
+  "unit": zod.string(),
+  "description": zod.string().nullish(),
+  "isLowStock": zod.boolean().optional(),
+  "isExpired": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
+ * @summary Create a new medicine
+ */
+
+export const createMedicineBodyQuantityMin = 0;
+
+export const createMedicineBodyMinimumStockMin = 0;
+
+
+
+export const CreateMedicineBody = zod.object({
+  "name": zod.string().min(1),
+  "genericName": zod.string().optional(),
+  "brandName": zod.string().optional(),
+  "categoryId": zod.string().optional(),
+  "supplierId": zod.string().optional(),
+  "barcode": zod.string().optional(),
+  "batchNumber": zod.string().optional(),
+  "expiryDate": zod.string().optional(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string(),
+  "quantity": zod.number().min(createMedicineBodyQuantityMin).optional(),
+  "minimumStock": zod.number().min(createMedicineBodyMinimumStockMin).optional(),
+  "unit": zod.string(),
+  "description": zod.string().optional()
+})
+
+
+/**
+ * @summary Quick search medicines (name, barcode)
+ */
+export const SearchMedicinesQueryParams = zod.object({
+  "q": zod.coerce.string()
+})
+
+export const SearchMedicinesResponseItem = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string().nullish(),
+  "categoryName": zod.string().nullish(),
+  "supplierId": zod.string().nullish(),
+  "supplierName": zod.string().nullish(),
+  "name": zod.string(),
+  "genericName": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "barcode": zod.string().nullish(),
+  "batchNumber": zod.string().nullish(),
+  "expiryDate": zod.string().nullish(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string(),
+  "quantity": zod.number(),
+  "minimumStock": zod.number(),
+  "unit": zod.string(),
+  "description": zod.string().nullish(),
+  "isLowStock": zod.boolean().optional(),
+  "isExpired": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+export const SearchMedicinesResponse = zod.array(SearchMedicinesResponseItem)
+
+
+/**
+ * @summary Get a single medicine by ID
+ */
+export const GetMedicineParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetMedicineResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string().nullish(),
+  "categoryName": zod.string().nullish(),
+  "supplierId": zod.string().nullish(),
+  "supplierName": zod.string().nullish(),
+  "name": zod.string(),
+  "genericName": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "barcode": zod.string().nullish(),
+  "batchNumber": zod.string().nullish(),
+  "expiryDate": zod.string().nullish(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string(),
+  "quantity": zod.number(),
+  "minimumStock": zod.number(),
+  "unit": zod.string(),
+  "description": zod.string().nullish(),
+  "isLowStock": zod.boolean().optional(),
+  "isExpired": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a medicine
+ */
+export const UpdateMedicineParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+export const updateMedicineBodyQuantityMin = 0;
+
+export const updateMedicineBodyMinimumStockMin = 0;
+
+
+
+export const UpdateMedicineBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "genericName": zod.string().optional(),
+  "brandName": zod.string().optional(),
+  "categoryId": zod.string().optional(),
+  "supplierId": zod.string().optional(),
+  "barcode": zod.string().optional(),
+  "batchNumber": zod.string().optional(),
+  "expiryDate": zod.string().optional(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string().optional(),
+  "quantity": zod.number().min(updateMedicineBodyQuantityMin).optional(),
+  "minimumStock": zod.number().min(updateMedicineBodyMinimumStockMin).optional(),
+  "unit": zod.string().optional(),
+  "description": zod.string().optional()
+})
+
+export const UpdateMedicineResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string().nullish(),
+  "categoryName": zod.string().nullish(),
+  "supplierId": zod.string().nullish(),
+  "supplierName": zod.string().nullish(),
+  "name": zod.string(),
+  "genericName": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "barcode": zod.string().nullish(),
+  "batchNumber": zod.string().nullish(),
+  "expiryDate": zod.string().nullish(),
+  "purchasePrice": zod.string().optional(),
+  "sellingPrice": zod.string(),
+  "quantity": zod.number(),
+  "minimumStock": zod.number(),
+  "unit": zod.string(),
+  "description": zod.string().nullish(),
+  "isLowStock": zod.boolean().optional(),
+  "isExpired": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Soft-delete a medicine
+ */
+export const DeleteMedicineParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteMedicineResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary List all categories
+ */
+export const ListCategoriesResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish()
+})
+export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem)
 
 

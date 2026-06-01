@@ -9,18 +9,17 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication operations
   - name: dashboard
-    description: Dashboard operations
+  - name: medicines
+  - name: categories
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -33,7 +32,6 @@ paths:
     post:
       operationId: login
       tags: [auth]
-      summary: Login with email and password
       requestBody:
         required: true
         content:
@@ -58,12 +56,11 @@ paths:
     get:
       operationId: getMe
       tags: [auth]
-      summary: Get current user
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: Current user info
+          description: Current user
           content:
             application/json:
               schema:
@@ -79,7 +76,6 @@ paths:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
-      summary: Get dashboard summary stats
       security:
         - bearerAuth: []
       responses:
@@ -89,6 +85,205 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
+
+  # ─── Medicines ────────────────────────────────────────────────────────────
+  /v1/medicines:
+    get:
+      operationId: listMedicines
+      tags: [medicines]
+      summary: List medicines with optional search and filter
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          description: Search by name, generic name, barcode, or brand
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          description: Filter by category UUID
+          schema:
+            type: string
+        - name: lowStock
+          in: query
+          description: Only return low-stock medicines
+          schema:
+            type: boolean
+        - name: expired
+          in: query
+          description: Only return expired medicines
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Paginated medicines list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineListResponse"
+
+    post:
+      operationId: createMedicine
+      tags: [medicines]
+      summary: Create a new medicine
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/medicines/search:
+    get:
+      operationId: searchMedicines
+      tags: [medicines]
+      summary: Quick search medicines (name, barcode)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching medicines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medicine"
+
+  /v1/medicines/{id}:
+    get:
+      operationId: getMedicine
+      tags: [medicines]
+      summary: Get a single medicine by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Medicine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      operationId: updateMedicine
+      tags: [medicines]
+      summary: Update a medicine
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteMedicine
+      tags: [medicines]
+      summary: Soft-delete a medicine
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Categories ───────────────────────────────────────────────────────────
+  /v1/categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
 
 components:
   securitySchemes:
@@ -103,22 +298,27 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
 
     LoginInput:
       type: object
-      required:
-        - email
-        - password
+      required: [email, password]
       properties:
         email:
           type: string
@@ -129,9 +329,7 @@ components:
 
     AuthResponse:
       type: object
-      required:
-        - token
-        - user
+      required: [token, user]
       properties:
         token:
           type: string
@@ -140,11 +338,7 @@ components:
 
     UserProfile:
       type: object
-      required:
-        - id
-        - email
-        - fullName
-        - role
+      required: [id, email, fullName, role]
       properties:
         id:
           type: string
@@ -186,3 +380,145 @@ components:
           type: integer
         monthlyRevenue:
           type: number
+
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    Medicine:
+      type: object
+      required: [id, name, sellingPrice, quantity, minimumStock, unit]
+      properties:
+        id:
+          type: string
+        categoryId:
+          type: ["string", "null"]
+        categoryName:
+          type: ["string", "null"]
+        supplierId:
+          type: ["string", "null"]
+        supplierName:
+          type: ["string", "null"]
+        name:
+          type: string
+        genericName:
+          type: ["string", "null"]
+        brandName:
+          type: ["string", "null"]
+        barcode:
+          type: ["string", "null"]
+        batchNumber:
+          type: ["string", "null"]
+        expiryDate:
+          type: ["string", "null"]
+        purchasePrice:
+          type: string
+        sellingPrice:
+          type: string
+        quantity:
+          type: integer
+        minimumStock:
+          type: integer
+        unit:
+          type: string
+        description:
+          type: ["string", "null"]
+        isLowStock:
+          type: boolean
+        isExpired:
+          type: boolean
+        createdAt:
+          type: string
+
+    MedicineInput:
+      type: object
+      required: [name, sellingPrice, unit]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        genericName:
+          type: string
+        brandName:
+          type: string
+        categoryId:
+          type: string
+        supplierId:
+          type: string
+        barcode:
+          type: string
+        batchNumber:
+          type: string
+        expiryDate:
+          type: string
+        purchasePrice:
+          type: string
+        sellingPrice:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+        minimumStock:
+          type: integer
+          minimum: 0
+        unit:
+          type: string
+        description:
+          type: string
+
+    MedicineUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        genericName:
+          type: string
+        brandName:
+          type: string
+        categoryId:
+          type: string
+        supplierId:
+          type: string
+        barcode:
+          type: string
+        batchNumber:
+          type: string
+        expiryDate:
+          type: string
+        purchasePrice:
+          type: string
+        sellingPrice:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+        minimumStock:
+          type: integer
+          minimum: 0
+        unit:
+          type: string
+        description:
+          type: string
+
+    MedicineListResponse:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicine"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer

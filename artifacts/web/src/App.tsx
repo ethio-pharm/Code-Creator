@@ -1,17 +1,17 @@
-import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
 import LoginPage from "@/pages/LoginPage";
 import DashboardPage from "@/pages/DashboardPage";
+import MedicinesPage from "@/pages/MedicinesPage";
+import AddMedicinePage from "@/pages/AddMedicinePage";
+import EditMedicinePage from "@/pages/EditMedicinePage";
 import ComingSoonPage from "@/pages/ComingSoonPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: {
-      retry: 1,
-      staleTime: 30_000,
-    },
+    queries: { retry: 1, staleTime: 30_000 },
   },
 });
 
@@ -36,7 +36,9 @@ function Router() {
     <Switch>
       <Route path="/login" component={() => <PublicRoute component={LoginPage} />} />
       <Route path="/" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/medicines" component={() => <ProtectedRoute component={ComingSoonPage} />} />
+      <Route path="/medicines/add" component={() => <ProtectedRoute component={AddMedicinePage} />} />
+      <Route path="/medicines/:id/edit" component={() => <ProtectedRoute component={EditMedicinePage} />} />
+      <Route path="/medicines" component={() => <ProtectedRoute component={MedicinesPage} />} />
       <Route path="/inventory" component={() => <ProtectedRoute component={ComingSoonPage} />} />
       <Route path="/pos" component={() => <ProtectedRoute component={ComingSoonPage} />} />
       <Route path="/customers" component={() => <ProtectedRoute component={ComingSoonPage} />} />

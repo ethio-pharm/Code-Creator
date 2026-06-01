@@ -13,6 +13,11 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface SuccessResponse {
+  success: boolean;
+  message?: string;
+}
+
 export interface LoginInput {
   email: string;
   /** @minLength 6 */
@@ -44,4 +49,116 @@ export interface DashboardSummary {
   totalSuppliers: number;
   monthlyRevenue?: number;
 }
+
+export interface Category {
+  id: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface Medicine {
+  id: string;
+  /** @nullable */
+  categoryId?: string | null;
+  /** @nullable */
+  categoryName?: string | null;
+  /** @nullable */
+  supplierId?: string | null;
+  /** @nullable */
+  supplierName?: string | null;
+  name: string;
+  /** @nullable */
+  genericName?: string | null;
+  /** @nullable */
+  brandName?: string | null;
+  /** @nullable */
+  barcode?: string | null;
+  /** @nullable */
+  batchNumber?: string | null;
+  /** @nullable */
+  expiryDate?: string | null;
+  purchasePrice?: string;
+  sellingPrice: string;
+  quantity: number;
+  minimumStock: number;
+  unit: string;
+  /** @nullable */
+  description?: string | null;
+  isLowStock?: boolean;
+  isExpired?: boolean;
+  createdAt?: string;
+}
+
+export interface MedicineInput {
+  /** @minLength 1 */
+  name: string;
+  genericName?: string;
+  brandName?: string;
+  categoryId?: string;
+  supplierId?: string;
+  barcode?: string;
+  batchNumber?: string;
+  expiryDate?: string;
+  purchasePrice?: string;
+  sellingPrice: string;
+  /** @minimum 0 */
+  quantity?: number;
+  /** @minimum 0 */
+  minimumStock?: number;
+  unit: string;
+  description?: string;
+}
+
+export interface MedicineUpdate {
+  /** @minLength 1 */
+  name?: string;
+  genericName?: string;
+  brandName?: string;
+  categoryId?: string;
+  supplierId?: string;
+  barcode?: string;
+  batchNumber?: string;
+  expiryDate?: string;
+  purchasePrice?: string;
+  sellingPrice?: string;
+  /** @minimum 0 */
+  quantity?: number;
+  /** @minimum 0 */
+  minimumStock?: number;
+  unit?: string;
+  description?: string;
+}
+
+export interface MedicineListResponse {
+  data: Medicine[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type ListMedicinesParams = {
+/**
+ * Search by name, generic name, barcode, or brand
+ */
+q?: string;
+/**
+ * Filter by category UUID
+ */
+categoryId?: string;
+/**
+ * Only return low-stock medicines
+ */
+lowStock?: boolean;
+/**
+ * Only return expired medicines
+ */
+expired?: boolean;
+page?: number;
+limit?: number;
+};
+
+export type SearchMedicinesParams = {
+q: string;
+};
 
