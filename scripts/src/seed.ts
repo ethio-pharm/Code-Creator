@@ -27,8 +27,9 @@ async function seed() {
     .onConflictDoNothing()
     .returning();
 
-  // Users (passwords are "password123" hashed with bcrypt rounds=10)
-  // Hash: $2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
+  // Users — password: "password123"
+  // Hash generated with: bcrypt.hash("password123", 10)
+  const PASSWORD_HASH = "$2b$10$1XhI3BjU.txRnfoffQyLp.l2XGleE7PnXhhQk1r4G7jbNEQ28AVvG";
   console.log("  → Inserting users...");
   if (adminRole) {
     await db
@@ -39,7 +40,7 @@ async function seed() {
           fullName: "System Admin",
           email: "admin@ethiopharm.et",
           phone: "+251911000001",
-          passwordHash: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+          passwordHash: PASSWORD_HASH,
           isActive: true,
         },
         ...(pharmacistRole ? [{
@@ -47,7 +48,7 @@ async function seed() {
           fullName: "Abebe Bekele",
           email: "pharmacist@ethiopharm.et",
           phone: "+251911000002",
-          passwordHash: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+          passwordHash: PASSWORD_HASH,
           isActive: true,
         }] : []),
         ...(cashierRole ? [{
@@ -55,7 +56,7 @@ async function seed() {
           fullName: "Tigist Haile",
           email: "cashier@ethiopharm.et",
           phone: "+251911000003",
-          passwordHash: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+          passwordHash: PASSWORD_HASH,
           isActive: true,
         }] : []),
         ...(managerRole ? [{
@@ -63,7 +64,7 @@ async function seed() {
           fullName: "Dawit Tadesse",
           email: "manager@ethiopharm.et",
           phone: "+251911000004",
-          passwordHash: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+          passwordHash: PASSWORD_HASH,
           isActive: true,
         }] : []),
       ])
